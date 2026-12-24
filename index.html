@@ -32,12 +32,11 @@
     }
     .qr-overlay {
       position: absolute;
-      /* Expanded white-out on moomin-bg.png (1403×775):
-         covers black frame + 1px top, 1px right, ~9px bottom.
-         Inner white was ~628,353–900,632. */
-      left: 44.7%;
-      top: 45.3%;
-      width: 19.6%;
+      /* Always-white cover over the black frame on moomin-bg.png (1403×775).
+         Expanded to fully white out the frame even when no QR is drawn. */
+      left: 44.5%;
+      top: 45.0%;
+      width: 20.0%;
       aspect-ratio: 1;
       background: #fff;
       display: flex;
@@ -53,9 +52,9 @@
     }
     .caption {
       position: absolute;
-      left: 42.8%;
+      left: 41.4%;
       top: 80%;
-      width: 23.4%;
+      width: 26.2%;
       transform: none;
       font-family: "Apple Chancery", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
       font-size: 35px;
@@ -194,7 +193,7 @@
     ssidEl.value = localStorage.getItem('wifi-ssid') || '';
     passEl.value = localStorage.getItem('wifi-pass') || '';
     secEl.value = localStorage.getItem('wifi-sec') || 'WPA';
-    if (ssidEl.value) generate();
+    generate();
 
     function setBackground(url) {
       currentBg = url;
