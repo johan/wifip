@@ -103,11 +103,6 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .hint {
-      margin-top: 1rem;
-      font-size: .85rem;
-      opacity: .7;
-    }
     body.dragover {
       outline: 3px dashed #fff;
       outline-offset: -8px;
@@ -121,7 +116,7 @@
 </head>
 <body>
   <div class="card">
-    <img class="backdrop" id="backdrop" src="moomin-bg.png" alt="">
+    <img class="backdrop" id="backdrop" src="moomin-bg.png" alt="" title="Drop or paste an image into the page to change backgrounds, or double-click to restore the default.">
     <div class="qr-overlay" id="qr-overlay"></div>
     <h1><input class="caption" id="caption" value="Önskas wifi?" spellcheck="false" aria-label="Caption"></h1>
   </div>
@@ -136,7 +131,6 @@
       <input id="ssid" placeholder="SSID / network name" required>
       <input id="password" type="password" placeholder="Password" required>
     </form>
-    <div class="hint">Drop or paste an image into the page to change backgrounds, or double-click to restore the default.</div>
   </div>
 
   <input type="file" id="file" accept="image/*" hidden>
