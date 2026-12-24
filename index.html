@@ -32,8 +32,10 @@
     }
     .qr-overlay {
       position: absolute;
-      /* Exact cover of black frame on moomin-bg.png (1403×775):
-         x=612–917, y=337–649 (extra ~1px on the right) */
+      /* White-out covers black frame on moomin-bg.png (1403×775):
+         x=612–917, y=337–649.
+         QR content inset to match measured gaps:
+         52px left (nose→QR), 67px right (QR→next non-white). */
       left: 43.62%;
       top: 43.48%;
       width: 21.81%;
@@ -42,7 +44,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1%;
+      padding: 2% 22% 2% 17%;
       box-sizing: border-box;
     }
     .qr-overlay canvas,
