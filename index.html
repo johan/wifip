@@ -180,13 +180,13 @@
       const security = secEl.value;
       const captionVal = caption.value.trim();
       const parts = [];
+      if (captionVal && captionVal !== DEFAULT_CAPTION) {
+        parts.push('caption=' + encodeURIComponent(captionVal));
+      }
       if (security !== 'WPA') parts.push('type=' + encodeURIComponent(security.toLowerCase()));
       if (ssid) parts.push('ssid=' + encodeURIComponent(ssid));
       if (!stripPassword && passEl.value && location.hash.includes('password=')) {
         parts.push('password=' + encodeURIComponent(passEl.value));
-      }
-      if (captionVal && captionVal !== DEFAULT_CAPTION) {
-        parts.push('caption=' + encodeURIComponent(captionVal));
       }
       const newHash = parts.length ? '#' + parts.join('&') : '';
       if (location.hash !== newHash) {
