@@ -53,9 +53,9 @@
     }
     .caption {
       position: absolute;
-      left: 41.4%;
+      left: 38%;
       top: 80%;
-      width: 26.2%;
+      width: 33%;
       transform: none;
       font-family: "Apple Chancery", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
       font-size: 35px;
@@ -192,10 +192,15 @@
         else if (t === 'NOPASS' || t === 'OPEN') secEl.value = 'nopass';
         else secEl.value = 'WPA';
       }
+      updatePasswordVisibility();
       if (stripPasswordAfter && location.hash.includes('password=')) {
         updateHash(true);
       }
       generate();
+    }
+
+    function updatePasswordVisibility() {
+      passEl.style.visibility = secEl.value === 'nopass' ? 'hidden' : 'visible';
     }
 
     function generate() {
@@ -233,7 +238,7 @@
 
     ssidEl.addEventListener('input', generate);
     passEl.addEventListener('input', generate);
-    secEl.addEventListener('change', generate);
+    secEl.addEventListener('change', () => { updatePasswordVisibility(); generate(); });
 
     // Initial load: prefer hash, fall back to localStorage, then strip password from URL
     if (location.hash) {
@@ -242,10 +247,20 @@
       ssidEl.value = localStorage.getItem('wifi-ssid') || '';
       passEl.value = localStorage.getItem('wifi-pass') || '';
       secEl.value = localStorage.getItem('wifi-sec') || 'WPA';
+      updatePasswordVisibility();
       generate();
     }
 
     window.addEventListener('hashchange', () => applyHash(false));
+
+    // Live-react while typing in the URL bar (hashchange only fires on commit)
+    let lastHash = location.hash;
+    setInterval(() => {
+      if (location.hash !== lastHash) {
+        lastHash = location.hash;
+        applyHash(false);
+      }
+    }, 200);
 
     function setBackground(url) {
       currentBg = url;
