@@ -240,6 +240,9 @@
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
+      // qrcodejs sets a title on the generated image; remove it
+      overlay.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
+      overlay.removeAttribute('title');
 
       localStorage.setItem('wifi-ssid', ssid);
       localStorage.setItem('wifi-pass', password);
