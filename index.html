@@ -54,7 +54,7 @@
     .caption {
       position: absolute;
       left: 38%;
-      top: 80%;
+      top: 84%;
       width: 33%;
       transform: none;
       font-family: "Apple Chancery", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
@@ -121,13 +121,13 @@
 
   <div class="controls">
     <form id="form">
-      <input id="ssid" placeholder="SSID / network name" required>
-      <input id="password" type="password" placeholder="Password" required>
       <select id="security">
         <option value="WPA">WPA / WPA2 / WPA3</option>
         <option value="WEP">WEP</option>
         <option value="nopass">Open network</option>
       </select>
+      <input id="ssid" placeholder="SSID / network name" required>
+      <input id="password" type="password" placeholder="Password" required>
     </form>
     <div class="hint">Drop or paste an image into the page to change backgrounds, or double-click to restore the default.</div>
   </div>
@@ -170,8 +170,8 @@
       const ssid = ssidEl.value.trim();
       const security = secEl.value;
       const parts = [];
-      if (ssid) parts.push('ssid=' + encodeURIComponent(ssid));
       if (security !== 'WPA') parts.push('type=' + encodeURIComponent(security.toLowerCase()));
+      if (ssid) parts.push('ssid=' + encodeURIComponent(ssid));
       if (!stripPassword && passEl.value && location.hash.includes('password=')) {
         // Keep password only if it was already in the hash (user entered it there)
         parts.push('password=' + encodeURIComponent(passEl.value));
