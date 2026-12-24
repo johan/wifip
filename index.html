@@ -113,10 +113,14 @@
       outline: 3px dashed #fff;
       outline-offset: -8px;
     }
+    @page {
+      margin: 0;
+      size: auto;
+    }
     @media print {
-      body { background: white; color: black; padding: 0; }
+      html, body { margin: 0; padding: 0; background: white; color: black; }
       .controls { display: none; }
-      .card { box-shadow: none; width: 100%; }
+      .card { box-shadow: none; width: 100%; margin: 0; }
     }
   </style>
 </head>
