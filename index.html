@@ -33,9 +33,7 @@
     .qr-overlay {
       position: absolute;
       /* White-out covers black frame on moomin-bg.png (1403×775):
-         x=612–917, y=337–649.
-         QR content inset to match measured gaps:
-         52px left (nose→QR), 67px right (QR→next non-white). */
+         x=612–917, y=337–649 */
       left: 43.62%;
       top: 43.48%;
       width: 21.81%;
@@ -44,8 +42,14 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 2% 22% 2% 17%;
       box-sizing: border-box;
+    }
+    .qr-inner {
+      width: 78%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .qr-overlay canvas,
     .qr-overlay img {
@@ -119,7 +123,7 @@
 <body>
   <div class="card">
     <img class="backdrop" id="backdrop" src="moomin-bg.png" alt="" title="Drop or paste an image into the page to change backgrounds, or double-click to restore the default.">
-    <div class="qr-overlay" id="qr-overlay"></div>
+    <div class="qr-overlay" id="qr-overlay"><div class="qr-inner" id="qr-inner"></div></div>
     <h1><input class="caption" id="caption" value="Önskas wifi?" spellcheck="false" aria-label="Caption"></h1>
   </div>
 
@@ -144,6 +148,7 @@
     const passEl = document.getElementById('password');
     const secEl = document.getElementById('security');
     const overlay = document.getElementById('qr-overlay');
+    const qrInner = document.getElementById('qr-inner');
     const caption = document.getElementById('caption');
     const backdrop = document.getElementById('backdrop');
     const fileInput = document.getElementById('file');
@@ -217,7 +222,7 @@
       const password = passEl.value;
       const security = secEl.value;
 
-      overlay.innerHTML = '';
+      qrInner.innerHTML = '';
       if (!ssid || (security !== 'nopass' && !password)) {
         // Empty fields → white backdrop
         if (updateUrl) updateHash(false);
@@ -230,7 +235,7 @@
       }
       payload += ';';
 
-      new QRCode(overlay, {
+      new QRCode(qrInner, {
         text: payload,
         width: 512,
         height: 512,
@@ -239,8 +244,7 @@
         correctLevel: QRCode.CorrectLevel.M
       });
       // qrcodejs sets a title on the generated image; remove it
-      overlay.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
-      overlay.removeAttribute('title');
+      qrInner.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
 
       if (updateUrl) updateHash(false);
     }
