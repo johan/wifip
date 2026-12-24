@@ -32,18 +32,18 @@
     }
     .qr-overlay {
       position: absolute;
-      /* Tight to the black frame on moomin-bg.png (1403×775).
-         Outer frame roughly x=612–915, y=337–648.
-         QR sits inside with quiet zone. */
-      left: 43.6%;
-      top: 43.5%;
-      width: 21.6%;
+      /* Expanded white-out on moomin-bg.png (1403×775):
+         covers black frame + 1px top, 1px right, ~9px bottom.
+         Inner white was ~628,353–900,632. */
+      left: 44.7%;
+      top: 45.3%;
+      width: 19.6%;
       aspect-ratio: 1;
       background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6%;
+      padding: 4%;
     }
     .qr-overlay canvas,
     .qr-overlay img {
@@ -53,16 +53,16 @@
     }
     .caption {
       position: absolute;
-      left: 50%;
-      top: 78%;
-      transform: translateX(-50%);
+      left: 42.8%;
+      top: 80%;
+      width: 23.4%;
+      transform: none;
       font-family: "Apple Chancery", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
       font-size: 35px;
       color: #111;
       background: transparent;
       border: none;
       text-align: center;
-      width: 60%;
       outline: none;
     }
     .caption:focus {
@@ -128,7 +128,6 @@
         <option value="WEP">WEP</option>
         <option value="nopass">Open network</option>
       </select>
-      <button type="submit">Create QR code</button>
     </form>
     <div class="hint">Drop or paste an image into the page to change backgrounds, or double-click to restore the default.</div>
   </div>
@@ -161,7 +160,12 @@
       const ssid = ssidEl.value.trim();
       const password = passEl.value;
       const security = secEl.value;
-      if (!ssid) return;
+
+      overlay.innerHTML = '';
+      if (!ssid || (security !== 'nopass' && !password)) {
+        // Empty fields → white backdrop
+        return;
+      }
 
       let payload = `WIFI:T:${security};S:${escapeWifi(ssid)};`;
       if (security !== 'nopass' && password) {
@@ -169,7 +173,6 @@
       }
       payload += ';';
 
-      overlay.innerHTML = '';
       new QRCode(overlay, {
         text: payload,
         width: 512,
@@ -184,10 +187,9 @@
       localStorage.setItem('wifi-sec', security);
     }
 
-    form.addEventListener('submit', e => {
-      e.preventDefault();
-      generate();
-    });
+    ssidEl.addEventListener('input', generate);
+    passEl.addEventListener('input', generate);
+    secEl.addEventListener('change', generate);
 
     ssidEl.value = localStorage.getItem('wifi-ssid') || '';
     passEl.value = localStorage.getItem('wifi-pass') || '';
