@@ -247,8 +247,15 @@
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
-      // qrcodejs sets a title on the generated image; remove it
-      qrInner.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
+      // qrcodejs sets a title on the generated image; strip it (and any late-set ones)
+      const stripTitles = () => {
+        qrInner.removeAttribute('title');
+        overlay.removeAttribute('title');
+        qrInner.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
+      };
+      stripTitles();
+      requestAnimationFrame(stripTitles);
+      setTimeout(stripTitles, 0);
 
       if (updateUrl) updateHash(false);
     }
