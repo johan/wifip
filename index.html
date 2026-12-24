@@ -148,14 +148,10 @@
 
     const MOOMIN = 'moomin-bg.png';
     const DEFAULT_CAPTION = 'Önskas wifi?';
-    let currentBg = localStorage.getItem('wifi-bg') || MOOMIN;
-    if (currentBg !== MOOMIN) backdrop.src = currentBg;
+    let currentBg = MOOMIN;
 
-    caption.value = localStorage.getItem('wifi-caption') || DEFAULT_CAPTION;
-    caption.addEventListener('input', () => {
-      localStorage.setItem('wifi-caption', caption.value);
-      updateHash(false);
-    });
+    caption.value = DEFAULT_CAPTION;
+    caption.addEventListener('input', () => updateHash(false));
 
     function escapeWifi(str) {
       return str.replace(/([\\;,:"])/g, '\\$1');
@@ -244,9 +240,6 @@
       overlay.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
       overlay.removeAttribute('title');
 
-      localStorage.setItem('wifi-ssid', ssid);
-      localStorage.setItem('wifi-pass', password);
-      localStorage.setItem('wifi-sec', security);
       if (updateUrl) updateHash(false);
     }
 
@@ -254,13 +247,10 @@
     passEl.addEventListener('input', generate);
     secEl.addEventListener('change', () => { updatePasswordVisibility(); generate(); });
 
-    // Initial load: prefer hash, fall back to localStorage (but don't write it into the URL)
+    // Initial load: hash is the only source of state
     if (location.hash) {
       applyHash(true);
     } else {
-      ssidEl.value = localStorage.getItem('wifi-ssid') || '';
-      passEl.value = localStorage.getItem('wifi-pass') || '';
-      secEl.value = localStorage.getItem('wifi-sec') || 'WPA';
       updatePasswordVisibility();
       generate(false);
     }
@@ -279,7 +269,6 @@
     function setBackground(url) {
       currentBg = url;
       backdrop.src = url;
-      localStorage.setItem('wifi-bg', url);
     }
 
     function handleFile(file) {
