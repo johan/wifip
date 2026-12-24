@@ -214,7 +214,7 @@
       passEl.style.visibility = secEl.value === 'nopass' ? 'hidden' : 'visible';
     }
 
-    function generate() {
+    function generate(updateUrl = true) {
       const ssid = ssidEl.value.trim();
       const password = passEl.value;
       const security = secEl.value;
@@ -222,7 +222,7 @@
       overlay.innerHTML = '';
       if (!ssid || (security !== 'nopass' && !password)) {
         // Empty fields → white backdrop
-        updateHash(false);
+        if (updateUrl) updateHash(false);
         return;
       }
 
@@ -247,14 +247,14 @@
       localStorage.setItem('wifi-ssid', ssid);
       localStorage.setItem('wifi-pass', password);
       localStorage.setItem('wifi-sec', security);
-      updateHash(false);
+      if (updateUrl) updateHash(false);
     }
 
     ssidEl.addEventListener('input', generate);
     passEl.addEventListener('input', generate);
     secEl.addEventListener('change', () => { updatePasswordVisibility(); generate(); });
 
-    // Initial load: prefer hash, fall back to localStorage, then strip password from URL
+    // Initial load: prefer hash, fall back to localStorage (but don't write it into the URL)
     if (location.hash) {
       applyHash(true);
     } else {
@@ -262,7 +262,7 @@
       passEl.value = localStorage.getItem('wifi-pass') || '';
       secEl.value = localStorage.getItem('wifi-sec') || 'WPA';
       updatePasswordVisibility();
-      generate();
+      generate(false);
     }
 
     window.addEventListener('hashchange', () => applyHash(false));
