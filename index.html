@@ -32,17 +32,18 @@
     }
     .qr-overlay {
       position: absolute;
-      /* Always-white cover over the black frame on moomin-bg.png (1403×775).
-         Expanded to fully white out the frame even when no QR is drawn. */
-      left: 44.5%;
-      top: 45.0%;
-      width: 20.0%;
-      aspect-ratio: 1;
+      /* Exact cover of black frame on moomin-bg.png (1403×775):
+         x=612–916, y=337–649 */
+      left: 43.62%;
+      top: 43.48%;
+      width: 21.67%;
+      height: 40.26%;
       background: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 4%;
+      padding: 1%;
+      box-sizing: border-box;
     }
     .qr-overlay canvas,
     .qr-overlay img {
