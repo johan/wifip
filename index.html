@@ -122,14 +122,14 @@
   </div>
 
   <div class="controls">
-    <form id="form">
-      <select id="security">
+    <form id="form" autocomplete="off">
+      <select id="security" autocomplete="off">
         <option value="WPA">WPA / WPA2 / WPA3</option>
         <option value="WEP">WEP</option>
         <option value="nopass">Open network</option>
       </select>
-      <input id="ssid" placeholder="SSID / network name" required>
-      <input id="password" type="password" placeholder="Password" required>
+      <input id="ssid" placeholder="SSID / network name" required autocomplete="off">
+      <input id="password" type="password" placeholder="Password" required autocomplete="new-password">
     </form>
   </div>
 
