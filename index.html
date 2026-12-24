@@ -65,6 +65,13 @@
       text-align: center;
       outline: none;
     }
+    h1 {
+      margin: 0;
+      padding: 0;
+      font: inherit;
+      font-weight: inherit;
+      position: static;
+    }
     .caption:focus {
       background: rgba(255,255,255,.3);
       border-radius: 4px;
@@ -116,7 +123,7 @@
   <div class="card">
     <img class="backdrop" id="backdrop" src="moomin-bg.png" alt="">
     <div class="qr-overlay" id="qr-overlay"></div>
-    <input class="caption" id="caption" value="Önskas wifi?" spellcheck="false">
+    <h1><input class="caption" id="caption" value="Önskas wifi?" spellcheck="false" aria-label="Caption"></h1>
   </div>
 
   <div class="controls">
@@ -146,11 +153,15 @@
     const fileInput = document.getElementById('file');
 
     const MOOMIN = 'moomin-bg.png';
+    const DEFAULT_CAPTION = 'Önskas wifi?';
     let currentBg = localStorage.getItem('wifi-bg') || MOOMIN;
     if (currentBg !== MOOMIN) backdrop.src = currentBg;
 
-    caption.value = localStorage.getItem('wifi-caption') || 'Önskas wifi?';
-    caption.addEventListener('input', () => localStorage.setItem('wifi-caption', caption.value));
+    caption.value = localStorage.getItem('wifi-caption') || DEFAULT_CAPTION;
+    caption.addEventListener('input', () => {
+      localStorage.setItem('wifi-caption', caption.value);
+      updateHash(false);
+    });
 
     function escapeWifi(str) {
       return str.replace(/([\\;,:"])/g, '\\$1');
@@ -162,28 +173,33 @@
       return {
         ssid: params.get('ssid') ?? '',
         password: params.get('password') ?? '',
-        type: params.get('type') ?? ''
+        type: params.get('type') ?? '',
+        caption: params.get('caption') ?? ''
       };
     }
 
     function updateHash(stripPassword = false) {
       const ssid = ssidEl.value.trim();
       const security = secEl.value;
+      const captionVal = caption.value.trim();
       const parts = [];
       if (security !== 'WPA') parts.push('type=' + encodeURIComponent(security.toLowerCase()));
       if (ssid) parts.push('ssid=' + encodeURIComponent(ssid));
       if (!stripPassword && passEl.value && location.hash.includes('password=')) {
-        // Keep password only if it was already in the hash (user entered it there)
         parts.push('password=' + encodeURIComponent(passEl.value));
+      }
+      if (captionVal && captionVal !== DEFAULT_CAPTION) {
+        parts.push('caption=' + encodeURIComponent(captionVal));
       }
       const newHash = parts.length ? '#' + parts.join('&') : '';
       if (location.hash !== newHash) {
         history.replaceState(null, '', location.pathname + location.search + newHash);
       }
+      document.title = captionVal || DEFAULT_CAPTION;
     }
 
     function applyHash(stripPasswordAfter = false) {
-      const { ssid, password, type } = parseHash();
+      const { ssid, password, type, caption: cap } = parseHash();
       if (ssid) ssidEl.value = decodeURIComponent(ssid);
       if (password) passEl.value = decodeURIComponent(password);
       if (type) {
@@ -192,6 +208,7 @@
         else if (t === 'NOPASS' || t === 'OPEN') secEl.value = 'nopass';
         else secEl.value = 'WPA';
       }
+      if (cap) caption.value = decodeURIComponent(cap);
       updatePasswordVisibility();
       if (stripPasswordAfter && location.hash.includes('password=')) {
         updateHash(true);
