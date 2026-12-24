@@ -156,6 +156,48 @@
       return str.replace(/([\\;,:"])/g, '\\$1');
     }
 
+    function parseHash() {
+      const h = location.hash.slice(1);
+      const params = new URLSearchParams(h);
+      return {
+        ssid: params.get('ssid') ?? '',
+        password: params.get('password') ?? '',
+        type: params.get('type') ?? ''
+      };
+    }
+
+    function updateHash(stripPassword = false) {
+      const ssid = ssidEl.value.trim();
+      const security = secEl.value;
+      const parts = [];
+      if (ssid) parts.push('ssid=' + encodeURIComponent(ssid));
+      if (security !== 'WPA') parts.push('type=' + encodeURIComponent(security.toLowerCase()));
+      if (!stripPassword && passEl.value && location.hash.includes('password=')) {
+        // Keep password only if it was already in the hash (user entered it there)
+        parts.push('password=' + encodeURIComponent(passEl.value));
+      }
+      const newHash = parts.length ? '#' + parts.join('&') : '';
+      if (location.hash !== newHash) {
+        history.replaceState(null, '', location.pathname + location.search + newHash);
+      }
+    }
+
+    function applyHash(stripPasswordAfter = false) {
+      const { ssid, password, type } = parseHash();
+      if (ssid) ssidEl.value = decodeURIComponent(ssid);
+      if (password) passEl.value = decodeURIComponent(password);
+      if (type) {
+        const t = decodeURIComponent(type).toUpperCase();
+        if (t === 'WEP') secEl.value = 'WEP';
+        else if (t === 'NOPASS' || t === 'OPEN') secEl.value = 'nopass';
+        else secEl.value = 'WPA';
+      }
+      if (stripPasswordAfter && location.hash.includes('password=')) {
+        updateHash(true);
+      }
+      generate();
+    }
+
     function generate() {
       const ssid = ssidEl.value.trim();
       const password = passEl.value;
@@ -164,6 +206,7 @@
       overlay.innerHTML = '';
       if (!ssid || (security !== 'nopass' && !password)) {
         // Empty fields → white backdrop
+        updateHash(false);
         return;
       }
 
@@ -185,16 +228,24 @@
       localStorage.setItem('wifi-ssid', ssid);
       localStorage.setItem('wifi-pass', password);
       localStorage.setItem('wifi-sec', security);
+      updateHash(false);
     }
 
     ssidEl.addEventListener('input', generate);
     passEl.addEventListener('input', generate);
     secEl.addEventListener('change', generate);
 
-    ssidEl.value = localStorage.getItem('wifi-ssid') || '';
-    passEl.value = localStorage.getItem('wifi-pass') || '';
-    secEl.value = localStorage.getItem('wifi-sec') || 'WPA';
-    generate();
+    // Initial load: prefer hash, fall back to localStorage, then strip password from URL
+    if (location.hash) {
+      applyHash(true);
+    } else {
+      ssidEl.value = localStorage.getItem('wifi-ssid') || '';
+      passEl.value = localStorage.getItem('wifi-pass') || '';
+      secEl.value = localStorage.getItem('wifi-sec') || 'WPA';
+      generate();
+    }
+
+    window.addEventListener('hashchange', () => applyHash(false));
 
     function setBackground(url) {
       currentBg = url;
