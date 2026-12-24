@@ -32,33 +32,47 @@
     }
     .qr-overlay {
       position: absolute;
-      /* Measured on moomin-bg.png (1403×775):
-         inner white square x=628, y=353, w=272, h=280 */
-      left: 44.76%;
-      top: 45.55%;
-      width: 19.39%;
+      /* Tight to the black frame on moomin-bg.png (1403×775).
+         Outer frame roughly x=612–915, y=337–648.
+         QR sits inside with quiet zone. */
+      left: 43.6%;
+      top: 43.5%;
+      width: 21.6%;
       aspect-ratio: 1;
       background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6%;
     }
-    #qrcode {
-      width: 100%;
-      height: 100%;
+    .qr-overlay canvas,
+    .qr-overlay img {
+      width: 100% !important;
+      height: 100% !important;
       display: block;
+    }
+    .caption {
+      position: absolute;
+      left: 50%;
+      top: 78%;
+      transform: translateX(-50%);
+      font-family: "Apple Chancery", "Snell Roundhand", "Segoe Script", "Brush Script MT", cursive;
+      font-size: 35px;
+      color: #111;
+      background: transparent;
+      border: none;
+      text-align: center;
+      width: 60%;
+      outline: none;
+    }
+    .caption:focus {
+      background: rgba(255,255,255,.3);
+      border-radius: 4px;
     }
     .controls {
       width: min(92vw, 900px);
       margin-top: 1.2rem;
       text-align: center;
-    }
-    h1 {
-      margin: 0 0 .4rem;
-      font-size: 1.6rem;
-      font-weight: 600;
-    }
-    .ssid {
-      font-size: 1.15rem;
-      margin: 0 0 1rem;
-      opacity: .9;
     }
     form {
       display: grid;
@@ -101,14 +115,11 @@
 <body>
   <div class="card">
     <img class="backdrop" id="backdrop" src="moomin-bg.png" alt="">
-    <div class="qr-overlay">
-      <canvas id="qrcode"></canvas>
-    </div>
+    <div class="qr-overlay" id="qr-overlay"></div>
+    <input class="caption" id="caption" value="Önskas wifi?" spellcheck="false">
   </div>
 
   <div class="controls">
-    <h1>Önskas wifi?</h1>
-    <div class="ssid" id="ssidLabel">—</div>
     <form id="form">
       <input id="ssid" placeholder="SSID / network name" required>
       <input id="password" type="password" placeholder="Password" required>
@@ -119,7 +130,7 @@
       </select>
       <button type="submit">Create QR code</button>
     </form>
-    <div class="hint">Drop an image anywhere, or paste one (even in the fields) to change the background. Double-click the picture to restore the default.</div>
+    <div class="hint">Drop or paste an image into the page to change backgrounds, or double-click to restore the default.</div>
   </div>
 
   <input type="file" id="file" accept="image/*" hidden>
@@ -130,14 +141,17 @@
     const ssidEl = document.getElementById('ssid');
     const passEl = document.getElementById('password');
     const secEl = document.getElementById('security');
-    const canvas = document.getElementById('qrcode');
-    const ssidLabel = document.getElementById('ssidLabel');
+    const overlay = document.getElementById('qr-overlay');
+    const caption = document.getElementById('caption');
     const backdrop = document.getElementById('backdrop');
     const fileInput = document.getElementById('file');
 
     const MOOMIN = 'moomin-bg.png';
     let currentBg = localStorage.getItem('wifi-bg') || MOOMIN;
     if (currentBg !== MOOMIN) backdrop.src = currentBg;
+
+    caption.value = localStorage.getItem('wifi-caption') || 'Önskas wifi?';
+    caption.addEventListener('input', () => localStorage.setItem('wifi-caption', caption.value));
 
     function escapeWifi(str) {
       return str.replace(/([\\;,:"])/g, '\\$1');
@@ -155,11 +169,8 @@
       }
       payload += ';';
 
-      // qrcodejs uses a different API (QRCode constructor on a div/canvas)
-      // Clear previous and render
-      const overlay = canvas.parentElement;
       overlay.innerHTML = '';
-      const qr = new QRCode(overlay, {
+      new QRCode(overlay, {
         text: payload,
         width: 512,
         height: 512,
@@ -167,15 +178,7 @@
         colorLight: '#ffffff',
         correctLevel: QRCode.CorrectLevel.M
       });
-      // Make the generated image fill the overlay
-      const img = overlay.querySelector('img');
-      if (img) {
-        img.style.width = '100%';
-        img.style.height = '100%';
-        img.style.display = 'block';
-      }
 
-      ssidLabel.textContent = ssid;
       localStorage.setItem('wifi-ssid', ssid);
       localStorage.setItem('wifi-pass', password);
       localStorage.setItem('wifi-sec', security);
@@ -204,7 +207,6 @@
       reader.readAsDataURL(file);
     }
 
-    // Whole page is a drop target
     document.addEventListener('dragover', e => {
       e.preventDefault();
       document.body.classList.add('dragover');
@@ -221,7 +223,6 @@
       if (file) handleFile(file);
     });
 
-    // Paste works anywhere (including form fields)
     document.addEventListener('paste', e => {
       const items = e.clipboardData?.items;
       if (!items) return;
