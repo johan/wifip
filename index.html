@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,20 +11,19 @@
       min-height: 100vh;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: #111;
-      color: #fff;
+      color: #eee;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
       padding: 2rem 1rem;
     }
     .card {
-      position: relative;
       width: min(92vw, 900px);
       border-radius: 12px;
       overflow: hidden;
       box-shadow: 0 20px 60px rgba(0,0,0,.5);
       background: #fff;
+      position: relative;
     }
     .backdrop {
       display: block;
@@ -34,8 +33,7 @@
     .qr-overlay {
       position: absolute;
       /* Measured on moomin-bg.png (1403×775):
-         inner white square x=628, y=353, w=272, h=280
-         (almost square, 8 px taller) */
+         inner white square x=628, y=353, w=272, h=280 */
       left: 44.76%;
       top: 45.55%;
       width: 19.39%;
@@ -48,61 +46,53 @@
       display: block;
     }
     .controls {
-      position: absolute;
-      left: 0; right: 0; bottom: 0;
-      padding: 1rem 1.2rem 1.2rem;
-      background: linear-gradient(to top, rgba(0,0,0,.65), transparent);
+      width: min(92vw, 900px);
+      margin-top: 1.2rem;
       text-align: center;
     }
     h1 {
-      margin: 0 0 .6rem;
+      margin: 0 0 .4rem;
       font-size: 1.6rem;
       font-weight: 600;
-      text-shadow: 0 2px 8px rgba(0,0,0,.7);
     }
     .ssid {
-      font-size: 1.2rem;
-      margin: 0 0 .8rem;
-      text-shadow: 0 1px 6px rgba(0,0,0,.6);
+      font-size: 1.15rem;
+      margin: 0 0 1rem;
+      opacity: .9;
     }
     form {
       display: grid;
       gap: .5rem;
-      max-width: 280px;
+      max-width: 320px;
       margin: 0 auto;
     }
     input, select, button {
       font: inherit;
-      padding: .55rem .8rem;
+      padding: .6rem .9rem;
       border-radius: 10px;
       border: none;
     }
     input, select {
-      background: rgba(255,255,255,.9);
-      color: #111;
+      background: #222;
+      color: #fff;
     }
     button {
-      background: #111;
-      color: #fff;
+      background: #fff;
+      color: #111;
       font-weight: 600;
       cursor: pointer;
     }
-    .dropzone {
-      margin-top: .8rem;
-      padding: .6rem;
-      border: 1.5px dashed rgba(255,255,255,.5);
-      border-radius: 10px;
+    .hint {
+      margin-top: 1rem;
       font-size: .85rem;
-      cursor: pointer;
+      opacity: .7;
     }
-    .dropzone.dragover { background: rgba(255,255,255,.15); }
-    .print-hint {
-      margin-top: .6rem;
-      font-size: .8rem;
-      opacity: .8;
+    body.dragover {
+      outline: 3px dashed #fff;
+      outline-offset: -8px;
     }
     @media print {
-      body { background: white; padding: 0; }
+      body { background: white; color: black; padding: 0; }
       .controls { display: none; }
       .card { box-shadow: none; width: 100%; }
     }
@@ -114,28 +104,27 @@
     <div class="qr-overlay">
       <canvas id="qrcode"></canvas>
     </div>
-    <div class="controls">
-      <h1>Önskas wifi?</h1>
-      <div class="ssid" id="ssidLabel">—</div>
-      <form id="form">
-        <input id="ssid" placeholder="SSID / nätverksnamn" required>
-        <input id="password" type="password" placeholder="Lösenord" required>
-        <select id="security">
-          <option value="WPA">WPA / WPA2 / WPA3</option>
-          <option value="WEP">WEP</option>
-          <option value="nopass">Öppet nätverk</option>
-        </select>
-        <button type="submit">Skapa QR-kod</button>
-      </form>
-      <div class="dropzone" id="dropzone">
-        Dra & släpp, klistra in eller klicka för egen bakgrund
-      </div>
-      <input type="file" id="file" accept="image/*" hidden>
-      <div class="print-hint">Skriv ut och häng upp. Gäster skannar och ansluter.</div>
-    </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <div class="controls">
+    <h1>Önskas wifi?</h1>
+    <div class="ssid" id="ssidLabel">—</div>
+    <form id="form">
+      <input id="ssid" placeholder="SSID / network name" required>
+      <input id="password" type="password" placeholder="Password" required>
+      <select id="security">
+        <option value="WPA">WPA / WPA2 / WPA3</option>
+        <option value="WEP">WEP</option>
+        <option value="nopass">Open network</option>
+      </select>
+      <button type="submit">Create QR code</button>
+    </form>
+    <div class="hint">Drop an image anywhere, or paste one (even in the fields) to change the background. Double-click the picture to restore the default.</div>
+  </div>
+
+  <input type="file" id="file" accept="image/*" hidden>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>
     const form = document.getElementById('form');
     const ssidEl = document.getElementById('ssid');
@@ -144,17 +133,14 @@
     const canvas = document.getElementById('qrcode');
     const ssidLabel = document.getElementById('ssidLabel');
     const backdrop = document.getElementById('backdrop');
-    const dropzone = document.getElementById('dropzone');
     const fileInput = document.getElementById('file');
 
-    // Default: Moomin image. Square coordinates measured on 1403×775 image:
-    // x=628, y=353, w=272, h=280 (not perfectly square, 8 px taller)
     const MOOMIN = 'moomin-bg.png';
     let currentBg = localStorage.getItem('wifi-bg') || MOOMIN;
     if (currentBg !== MOOMIN) backdrop.src = currentBg;
 
     function escapeWifi(str) {
-      return str.replace(/([\\;,:"] )/g, '\\$1');
+      return str.replace(/([\\;,:"])/g, '\\$1');
     }
 
     function generate() {
@@ -169,12 +155,25 @@
       }
       payload += ';';
 
-      QRCode.toCanvas(canvas, payload, {
+      // qrcodejs uses a different API (QRCode constructor on a div/canvas)
+      // Clear previous and render
+      const overlay = canvas.parentElement;
+      overlay.innerHTML = '';
+      const qr = new QRCode(overlay, {
+        text: payload,
         width: 512,
-        margin: 1,
-        color: { dark: '#000000', light: '#ffffff' },
-        errorCorrectionLevel: 'M'
+        height: 512,
+        colorDark: '#000000',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.M
       });
+      // Make the generated image fill the overlay
+      const img = overlay.querySelector('img');
+      if (img) {
+        img.style.width = '100%';
+        img.style.height = '100%';
+        img.style.display = 'block';
+      }
 
       ssidLabel.textContent = ssid;
       localStorage.setItem('wifi-ssid', ssid);
@@ -205,22 +204,30 @@
       reader.readAsDataURL(file);
     }
 
-    dropzone.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
-
-    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('dragover'); });
-    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
-    dropzone.addEventListener('drop', e => {
+    // Whole page is a drop target
+    document.addEventListener('dragover', e => {
       e.preventDefault();
-      dropzone.classList.remove('dragover');
-      handleFile(e.dataTransfer.files[0]);
+      document.body.classList.add('dragover');
+    });
+    document.addEventListener('dragleave', e => {
+      if (e.target === document.body || e.relatedTarget === null) {
+        document.body.classList.remove('dragover');
+      }
+    });
+    document.addEventListener('drop', e => {
+      e.preventDefault();
+      document.body.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) handleFile(file);
     });
 
+    // Paste works anywhere (including form fields)
     document.addEventListener('paste', e => {
       const items = e.clipboardData?.items;
       if (!items) return;
       for (const item of items) {
         if (item.type.startsWith('image/')) {
+          e.preventDefault();
           handleFile(item.getAsFile());
           break;
         }
